@@ -723,24 +723,25 @@ const CONVO_SPECS: ConvoSpec[] = [
     ],
   },
   {
-    // Close to the end of the 72 hour window. Sneha wrote first and Arjun has
+    // Into the last day of the 72 hour window. Sneha wrote first and Arjun has
     // not replied yet, so Arjun sees the reminder banner; once he replies, the
-    // day-3 decision opens straight away (68 hours in).
+    // day-3 decision opens straight away (49 hours in). It has 23 hours left,
+    // which outlasts the gap between two scheduled demo resets (12 hours).
     key: "sneha-arjun",
     a: "sneha",
     b: "arjun",
     opener: "sneha",
     status: "open",
-    openedHoursAgo: 68,
+    openedHoursAgo: 49,
     messages: [
       [
         "sneha",
-        67.5,
+        48.5,
         "Hi Arjun! Quick question: Sinhagad at sunrise or a lazy cafe morning?",
       ],
       [
         "sneha",
-        40,
+        21,
         "No rush at all, but I would love to hear which one you pick.",
       ],
     ],
@@ -996,7 +997,7 @@ export const PUBLISHED_LOGINS = [
   },
   {
     handle: "arjun",
-    role: "Man, Pune: a chat close to its 72 hour limit, and a woman who has already shown interest",
+    role: "Man, Pune: a chat in its last day that is waiting for a reply, and a woman who has already shown interest",
   },
   {
     handle: "neha",

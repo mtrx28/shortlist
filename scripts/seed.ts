@@ -271,6 +271,22 @@ async function seed(admin: SupabaseClient) {
     "old reports",
     await admin.from("reports").delete().in("reporter_id", ids),
   );
+  // Undo what a visitor did with a demo login, so the next one starts clean.
+  must(
+    "old blocks",
+    await admin
+      .from("blocks")
+      .delete()
+      .or(`blocker_id.in.(${ids.join(",")}),blocked_id.in.(${ids.join(",")})`),
+  );
+  must("old orders", await admin.from("orders").delete().in("user_id", ids));
+  must(
+    "profile state",
+    await admin
+      .from("profiles")
+      .update({ suspended_at: null, second_look_used_at: null })
+      .in("id", ids),
+  );
 
   must("drops", await admin.from("drops").insert(scenario.drops));
   must("intros", await admin.from("intros").insert(scenario.intros));

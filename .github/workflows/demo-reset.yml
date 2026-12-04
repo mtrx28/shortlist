@@ -1,0 +1,38 @@
+name: Demo reset
+
+# Rebuilds the demo members' data so the public demo does not go stale.
+# Only for a deployment with invented members: it does nothing unless the
+# repository variable DEMO_RESET is "true". See docs/deploy.md.
+on:
+  schedule:
+    - cron: "15 0,12 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: demo-reset
+
+jobs:
+  reset:
+    if: vars.DEMO_RESET == 'true'
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+      ELITMUS_HASH_SECRET: ${{ secrets.ELITMUS_HASH_SECRET }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          for name in NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY DEMO_PASSWORD ELITMUS_HASH_SECRET; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=$name is not set::Add the $name repository secret. See docs/deploy.md."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/seed.ts

@@ -243,7 +243,7 @@ describe("demo scenario rows", () => {
     }
   });
 
-  it("has a chat close to its window end and one with plenty of time", () => {
+  it("has a chat in its last day that outlasts a demo reset, and a newer one", () => {
     const hoursLeft = (a: string, b: string) => {
       const c = scenario.conversations.find(
         (x) =>
@@ -252,8 +252,9 @@ describe("demo scenario rows", () => {
       )!;
       return (new Date(c.window_ends_at).getTime() - NOW.getTime()) / 3600_000;
     };
-    expect(hoursLeft("sneha", "arjun")).toBeGreaterThan(0);
-    expect(hoursLeft("sneha", "arjun")).toBeLessThan(6);
+    // Resets run every 12 hours; leave room for a late GitHub schedule.
+    expect(hoursLeft("sneha", "arjun")).toBeGreaterThan(18);
+    expect(hoursLeft("sneha", "arjun")).toBeLessThanOrEqual(24);
     expect(hoursLeft("priya", "rohan")).toBeGreaterThan(24);
   });
 

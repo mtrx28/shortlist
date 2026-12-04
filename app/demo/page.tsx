@@ -182,7 +182,7 @@ export default function DemoGuidePage() {
               Log out, then log in as <Code>arjun@</Code>. His shortlist shows
               Meera, who already said Interested. The rule: if a man and a woman
               both say yes, <em>she</em> writes first, so the app never tells
-              him whether she passed. His chat with Sneha has about 4 hours left
+              him whether she passed. His chat with Sneha is in its last day
               because he has not replied; once he does, the day-3 choice opens.
               Free members can have 3 chats open at once.
             </p>

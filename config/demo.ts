@@ -19,7 +19,7 @@ export const DEMO_LOGINS: DemoLogin[] = [
     handle: "arjun",
     who: "Man, Pune",
     shows:
-      "A chat about to run out of time (Sneha wrote, he has not replied) and a woman who already showed interest.",
+      "A chat in its last day (Sneha wrote, he has not replied) and a woman who already showed interest.",
   },
   {
     handle: "ananya",
