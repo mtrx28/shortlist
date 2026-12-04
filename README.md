@@ -2,7 +2,8 @@
 
 Shortlist is a slow dating app for people verified through eLitmus: three curated introductions a week instead of an endless feed, a cap on open chats, a 72 hour reply window, and an honest way to end a conversation. It is aimed at first-job migrants aged 22 to 29 who have tried swipe apps and left. I built it as my submission project, and the reasoning behind every choice is written down in [`docs/decisions.md`](docs/decisions.md).
 
-- **Live demo and evaluator guide:** `/demo` on the deployed site (ready-made logins and a five-minute script). Deploy it yourself with [`docs/deploy.md`](docs/deploy.md).
+- **Live app:** https://shortlist-smoky-nu.vercel.app
+- **Evaluator guide:** https://shortlist-smoky-nu.vercel.app/demo (ready-made logins and a five-minute script). Deploy it yourself with [`docs/deploy.md`](docs/deploy.md).
 - **How it is built:** [`docs/architecture.md`](docs/architecture.md).
 - **Third-party code and assets:** [`docs/credits.md`](docs/credits.md).
 
@@ -67,13 +68,13 @@ GitHub repository secrets for the schedules: `APP_URL` and `CRON_SECRET`.
 
 All demo members share one password. It is the value of `DEMO_PASSWORD` on whoever ran the seed; for the deployed demo it is on the submission form, and `/demo` prints it if `DEMO_PASSWORD_PUBLIC` is set. All of them are invented people.
 
-| Email                        | Who                         | What it shows                                                                                                                                                         |
-| ---------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `priya@demo.shortlist.test`  | Woman, Bengaluru            | A full shortlist of three, and a chat in progress                                                                                                                     |
-| `arjun@demo.shortlist.test`  | Man, Pune                   | A chat with about 4 hours left where Sneha wrote and he has not replied (reminder banner; replying opens the day-3 decision), and a woman who already showed interest |
-| `neha@demo.shortlist.test`   | New member, Hyderabad       | A finished profile with nothing yet (the empty state)                                                                                                                 |
-| `ananya@demo.shortlist.test` | Woman, Bengaluru, with Plus | The Plus perks: 5 chats at once, 5 intros a drop, the full "why we matched" breakdown and a second look                                                               |
-| `admin@demo.shortlist.test`  | Admin                       | The dashboard with metrics cards, verification approvals, reports, orders, the drop                                                                                   |
+| Email                        | Who                         | What it shows                                                                                                                                                 |
+| ---------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `priya@demo.shortlist.test`  | Woman, Bengaluru            | A full shortlist of three, and a chat in progress                                                                                                             |
+| `arjun@demo.shortlist.test`  | Man, Pune                   | A chat in its last day where Sneha wrote and he has not replied (reminder banner; replying opens the day-3 decision), and a woman who already showed interest |
+| `neha@demo.shortlist.test`   | New member, Hyderabad       | A finished profile with nothing yet (the empty state)                                                                                                         |
+| `ananya@demo.shortlist.test` | Woman, Bengaluru, with Plus | The Plus perks: 5 chats at once, 5 intros a drop, the full "why we matched" breakdown and a second look                                                       |
+| `admin@demo.shortlist.test`  | Admin                       | The dashboard with metrics cards, verification approvals, reports, orders, the drop                                                                           |
 
 Other demo members (`meera@`, `rohan@`, `lakshmi@` and so on) use the same password. To see sign-up and onboarding, create a new account.
 
@@ -136,9 +137,9 @@ The RLS tests run the migrations in an in-process Postgres (PGlite) and act as d
 
 ## Demo data and the admin area
 
-`npm run seed` creates 19 invented demo members and one demo admin, in Bengaluru, Pune, Hyderabad and Gurugram / Noida. They have complete profiles, simple generated avatar photos, a mix of verified, pending and not-requested eLitmus status, and ready-made states: a shortlist, chats in progress, a chat close to its 72 hour limit, a kept chat, a kindly closed chat, an expired chat and one open report. Everyone is fictional. The script needs these in `.env.local`: the Supabase URL, `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_PASSWORD` (the shared password for every demo login; it is never stored in the repo). Run it after the migrations are applied.
+`npm run seed` creates 19 invented demo members and one demo admin, in Bengaluru, Pune, Hyderabad and Gurugram / Noida. They have complete profiles, simple generated avatar photos, a mix of verified, pending and not-requested eLitmus status, and ready-made states: a shortlist, chats in progress, a chat in its last day, a kept chat, a kindly closed chat, an expired chat and one open report. Everyone is fictional. The script needs these in `.env.local`: the Supabase URL, `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_PASSWORD` (the shared password for every demo login; it is never stored in the repo). Run it after the migrations are applied.
 
-- It is safe to run again: existing demo users are updated, and the chats, intros and events are rebuilt so the clocks (for example "4 hours left") are fresh.
+- It is safe to run again: existing demo users are updated, and the chats, intros and events are rebuilt so the clocks (for example "23 hours left") are fresh. On the public demo a scheduled workflow (`.github/workflows/demo-reset.yml`) does this every 12 hours.
 - It refuses to run when `NODE_ENV=production` unless you add the flag: `npm run seed -- --force-demo`.
 - Demo accounts use emails ending in `@demo.shortlist.test` and are flagged in `app_metadata`. `npm run seed:reset` deletes only accounts that have both marks, together with their photos and data. Real sign-ups are never touched.
 - The seeded intros and chats are written straight into the tables, so every state (new, kept, closed, expired, reported) exists from the first minute. The two drops are for the current and the previous week.

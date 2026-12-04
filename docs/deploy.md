@@ -102,6 +102,12 @@ Three workflows use them (`.github/workflows/`):
 
 Each fails with a red error that names the missing secret if `APP_URL` or `CRON_SECRET` is not set, so a forgotten secret cannot go unnoticed. Run each once by hand (**Actions > the workflow > Run workflow**) and check it is green. GitHub may start scheduled runs a few minutes late, and it disables scheduled workflows in a repository with no activity for 60 days (verify), so re-enable them if that happens.
 
+### Keep the public demo fresh (demo deployments only)
+
+Seeded chats run on real clocks, so without a reset they expire within days. The `demo-reset` workflow runs the seed every 12 hours: it rebuilds the demo members' chats, intros and reports, and undoes blocks, suspensions and Plus purchases made with demo logins. It touches only demo accounts' data, plus the drops of the current and previous week.
+
+It stays off until you add the repository **variable** `DEMO_RESET` with the value `true`. It also needs these repository **secrets**, with the same values as the app: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DEMO_PASSWORD`, `ELITMUS_HASH_SECRET`. Putting the service role key in GitHub is a trade-off I accept for a demo with invented members. Remove the variable and these secrets before real members sign up.
+
 ## 7. Razorpay test webhook (optional)
 
 Skip this if you use the fake checkout.
@@ -143,3 +149,15 @@ If a Razorpay test payment shows a blank window or a Content Security Policy err
 - **A workflow fails with 401**: `CRON_SECRET` differs between GitHub and Vercel. Update one and redeploy.
 - **Supabase paused the project**: restore it from the dashboard; the keep-alive workflow exists to prevent this, so check that it has been running.
 - **The cron endpoints time out**: the Hobby plan limits how long a function may run (verify the current limit). The drop and expiry jobs are small at demo scale; at real scale they would move to a worker.
+
+## Free plans: limits and what changes at launch
+
+The demo runs entirely on free plans. These are the limits I designed around, and what I would change before real members arrive.
+
+| Service           | Free-plan limit that matters                                                                                                  | How the demo handles it                                                                         | At launch                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Supabase          | A free project is paused after about a week without activity (verify); small database and storage quotas.                     | The keep-alive workflow runs one tiny query every three days. Photos are resized before upload. | Paid plan: no pausing, daily backups, point-in-time recovery.                     |
+| Vercel Hobby      | Meant for personal, non-commercial projects; short function time limits; cron limited (verify).                               | This is a non-commercial demo. Scheduled jobs run from GitHub Actions; the jobs are small.      | Pro plan (a paid product is commercial use). Long jobs move to a queue or worker. |
+| GitHub Actions    | Scheduled runs can start late or be skipped at busy times; schedules stop after 60 days without repository activity (verify). | The hourly expiry job is idempotent, so a late run only means a chat ends a little late.        | A proper scheduler (Supabase cron or a worker) with alerting on failures.         |
+| SMTP (Brevo free) | A daily sending cap (verify the current number).                                                                              | Demo logins need no email. Only new sign-ups and resets send mail.                              | Paid transactional email with a verified sending domain (SPF, DKIM, DMARC).       |
+| Razorpay          | Test mode only; no money moves.                                                                                               | The simulated checkout is used when no keys are set; live keys are refused by default.          | KYC-approved live account, GST invoices, refund process.                          |
